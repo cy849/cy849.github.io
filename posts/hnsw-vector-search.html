@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零实现一个向量检索：HNSW 算法拆解 — NOVA.LOG</title>
+<meta name="description" content="不调库，只用 200 行 Python 复现分层可导航小世界图，并解释它为什么能在召回率与延迟之间取得平衡。">
+<meta name="author" content="Nova">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://cy849.github.io/posts/hnsw-vector-search.html">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从零实现一个向量检索：HNSW 算法拆解">
+<meta property="og:description" content="不调库，只用 200 行 Python 复现分层可导航小世界图，并解释它为什么能在召回率与延迟之间取得平衡。">
+<meta property="og:url" content="https://cy849.github.io/posts/hnsw-vector-search.html">
+<meta property="og:image" content="https://cy849.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "从零实现一个向量检索：HNSW 算法拆解",
+  "datePublished": "2026-10-02",
+  "author": {"@type": "Person", "name": "Nova"},
+  "publisher": {"@type": "Person", "name": "Nova"},
+  "mainEntityOfPage": "https://cy849.github.io/posts/hnsw-vector-search.html",
+  "description": "不调库，只用 200 行 Python 复现分层可导航小世界图，并解释它为什么能在召回率与延迟之间取得平衡。"
+}
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
+<div class="reading-bar" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="NOVA.LOG 首页">
+      <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+      <span>NOVA<b>.LOG</b></span>
+    </a>
+    <button class="nav__toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav__links" id="nav-links" aria-label="主导航">
+      <a class="nav__link" href="../index.html">首页</a>
+      <a class="nav__link is-active" href="../blog.html">文章</a>
+      <a class="nav__link" href="../about.html">关于</a>
+      <a class="nav__cta" href="https://github.com/cy849" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="article-head">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="../index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="../blog.html">文章</a>
+      <span class="sep">/</span>
+      <span>向量检索</span>
+    </nav>
+    <h1>从零实现一个向量检索：HNSW 算法拆解</h1>
+    <div class="article-meta">
+      <span class="author"><span class="avatar">N</span>Nova</span>
+      <span>2026.10.02</span>
+      <span>15 min read</span>
+      <span class="tag">AI</span>
+      <span class="tag">算法</span>
+      <span class="tag">Python</span>
+    </div>
+  </header>
+
+  <div class="article-layout">
+    <article class="prose">
+      <p>我不太相信“把论文读一遍就懂了”这件事。两个月前给站内搜索加语义检索，我先把现成的 ANN 库接进来，两天就跑通了；真正花时间的是之后的两周——要支持增量写入，要能在不重启服务的情况下删掉一批过期文档，要让“为什么这条排第三”有答案。在这些约束下，黑盒开始变得昂贵：它的删除策略、它的内存增长、它为什么在某个参数下突然掉召回，我都只能猜。</p>
+
+      <p>于是决定自己写一份。范围说得保守一点：单机、单线程、纯 Python 加 NumPy 算距离，5 万条 128 维向量，余弦相似度。不碰分布式分片、标量量化和 GPU。规模很小，但够看清每个决定在拿什么换什么。</p>
+
+      <h2>先量化：暴力检索慢在哪</h2>
+      <p>暴力检索就是一次矩阵乘法：查询向量和 5 万条向量逐个做点积，NumPy 单核大约 12ms。12ms 本身并不吓人，问题在于它是<strong>线性</strong>的——数据量到 200 万条就是 480ms，而且每次查询都要把整个矩阵从内存拖一遍，瓶颈是带宽而不是算力。任何“加机器”的方案在这里都只是在给一条斜率为正的直线续命。</p>
+
+      <p>图的思路很朴素：如果一次查询只访问“离查询最近的那几百个点”，访问量就和 n 解耦了。难的是另一个问题——只看得见邻居的时候，你怎么知道该往哪个方向走。走错一次，就退化成在一条链上爬。这正是分层要解决的事。</p>
+
+      <h2>分层：把跳表的思路搬进图里</h2>
+      <p>先想跳表：有序链表查找是 O(n)，加一层索引能减半，再加一层再减半，于是查找变成 O(log n)。跳表用“提升概率”决定一个元素出现在几层。HNSW 把同一件事放到图上：每个节点随机分配一个最高层 <code>L</code>，每往上一层概率除以 <code>M</code>，第 0 层包含所有节点，往上节点数指数级减少，查询从最高层的固定入口点开始，每层贪心走位，走到局部最近再下降到下一层。</p>
+
+<pre><code><span class="k">import</span> math, random
+
+<span class="k">class</span> <span class="f">HNSW</span>:
+    <span class="k">def</span> <span class="f">__init__</span>(self, m=<span class="n">16</span>, ef_build=<span class="n">200</span>):
+        self.m        = m
+        self.m0       = <span class="n">2</span> * m          <span class="c"># 第 0 层允许两倍度数，稠密层需要更多出口</span>
+        self.ef_build = ef_build
+        self.vecs     = []              <span class="c"># 向量本体，id 就是下标</span>
+        self.graph    = [dict()]        <span class="c"># graph[layer][id] = set(邻居 id)</span>
+        self.entry, self.top = <span class="k">None</span>, -<span class="n">1</span>
+
+    <span class="k">def</span> <span class="f">_level</span>(self):
+        <span class="c"># 几何分布：每步以 1/m 概率继续向上，P(L &gt;= l) = m^-l</span>
+        <span class="k">return</span> int(-math.log(random.random() + <span class="n">1e-12</span>) / math.log(self.m))</code></pre>
+
+      <p>层的意义是让“长距离跳转”和“短距离精修”分开发生：上层边少、跨距大，像高速路，负责把查询带到目标区域；第 0 层边多、跨距短，像街区，负责最后几十个候选的精确比较。距离计算的总次数因此是 O(log n) 加一个常数，而不是 O(n)。</p>
+
+      <h2>插入：下降、连接，以及容易忘的反向剪枝</h2>
+      <p>插入一个点分两步。第一步从入口点开始，在高于自己最高层的那些层里做贪心下降，每层只保留一个候选——上层本来就是粗导航，精确没有必要。第二步从 <code>min(lvl, top)</code> 开始逐层检索 <code>ef_build</code> 个候选，从中选最多 <code>M</code> 个连边，并把最近的那个候选当作下一层的入口。</p>
+
+<pre><code>    <span class="k">def</span> <span class="f">insert</span>(self, vec):
+        idx = len(self.vecs)
+        self.vecs.append(vec)
+        lvl = self._level()
+        <span class="k">while</span> len(self.graph) &lt;= lvl:
+            self.graph.append(dict())
+        <span class="k">if</span> self.entry <span class="k">is</span> <span class="k">None</span>:
+            self.entry, self.top = idx, lvl
+            <span class="k">return</span>
+
+        ep = self.entry
+        <span class="c"># 1) 顶层贪心下降：每层只留 1 个候选</span>
+        <span class="k">for</span> layer <span class="k">in</span> range(self.top, lvl, -<span class="n">1</span>):
+            ep = self._greedy(vec, ep, layer)
+
+        <span class="c"># 2) 逐层取 ef_build 个候选，选 M 个双向连边</span>
+        <span class="k">for</span> layer <span class="k">in</span> range(min(lvl, self.top), -<span class="n">1</span>, -<span class="n">1</span>):
+            cands = self._search_layer(vec, [ep], layer, self.ef_build)
+            mmax  = self.m0 <span class="k">if</span> layer == <span class="n">0</span> <span class="k">else</span> self.m
+            <span class="k">for</span> nb <span class="k">in</span> self._select(cands, mmax):
+                self._link(idx, nb, layer)      <span class="c"># 双向连边，并反向剪枝</span>
+            ep = cands[<span class="n">0</span>][<span class="n">1</span>]                  <span class="c"># 下一层的入口换成最近的候选</span>
+
+        <span class="k">if</span> lvl &gt; self.top:
+            self.top, self.entry = lvl, idx</code></pre>
+
+      <p>第一版我漏了“反向剪枝”。连边是对称的，老节点的度数会随插入无限增长；5 万条之后平均度数到了 47，单次查询的邻居遍历量翻了三倍，P99 从 1.8ms 涨到 19ms。补上之后，每个老节点在度数超过上限时重新跑一次选择，内存和延迟都回到预期。教训很直白：<strong>图的度数上限不是优化，是正确性的一部分</strong>。</p>
+
+      <h2>邻居选择：最近的邻居不是最好的邻居</h2>
+      <p>最直觉的做法是取距离最近的 M 个。我没有用，因为它会让新节点的边全部指向同一个方向：如果这批候选正好都在查询点左侧，那么这个节点向右的通道就是空的，任何从右往左来的查询都必须绕一大圈。</p>
+
+      <blockquote>
+        <p>如果所有邻居都指向同一个方向，图就不再是图，而是一条链。启发式剪枝要解决的只有一件事：让出边分布在不同方向，而不是聚成一团。</p>
+      </blockquote>
+
+      <p>具体规则是：候选按距离升序排列，只有当候选 <code>c</code> 到查询点的距离<strong>小于</strong>它到任何一个已入选邻居的距离时才保留——直觉是，如果已经有更近的邻居能替它说话，它就不值得单独占位。这段逻辑不到 20 行，把 <code>M=16</code> 下的 recall@10 从 0.86 拉到 0.91，代价是建图慢了约 15%。</p>
+
+      <h2>搜索：ef 是唯一该在线上动的旋钮</h2>
+      <p>查询就是在每一层做一次宽度为 <code>ef</code> 的束搜索。实现只需要两个堆：小顶堆放待扩展的候选，大顶堆放当前最好的结果。终止条件是最近的待扩展候选比结果集里最差的那个还远——此时再往任何方向走都只会更差。</p>
+
+<pre><code><span class="k">def</span> <span class="f">dist</span>(a, b):
+    <span class="k">return</span> <span class="n">1.0</span> - float(a @ b)        <span class="c"># 向量已归一化，内积即余弦</span>
+
+    <span class="k">def</span> <span class="f">_search_layer</span>(self, q, entries, layer=<span class="n">0</span>, ef=<span class="n">10</span>):
+        visited = set(entries)
+        cand = [(dist(q, self.vecs[e]), e) <span class="k">for</span> e <span class="k">in</span> entries]
+        heapq.heapify(cand)                        <span class="c"># 小顶堆：最近的先扩展</span>
+        best = [(-d, i) <span class="k">for</span> d, i <span class="k">in</span> cand]        <span class="c"># 大顶堆：最差的结果在最前</span>
+        heapq.heapify(best)
+        <span class="k">while</span> cand:
+            d, cur = heapq.heappop(cand)
+            <span class="k">if</span> d &gt; -best[<span class="n">0</span>][<span class="n">0</span>]:
+                <span class="k">break</span>                              <span class="c"># 已知最优解，收敛</span>
+            <span class="k">for</span> nb <span class="k">in</span> self.graph[layer].get(cur, ()):
+                <span class="k">if</span> nb <span class="k">in</span> visited:
+                    <span class="k">continue</span>
+                visited.add(nb)
+                dn = dist(q, self.vecs[nb])
+                <span class="k">if</span> len(best) &lt; ef <span class="k">or</span> dn &lt; -best[<span class="n">0</span>][<span class="n">0</span>]:
+                    heapq.heappush(cand, (dn, nb))
+                    heapq.heappush(best, (-dn, nb))
+                    <span class="k">if</span> len(best) &gt; ef:
+                        heapq.heappop(best)
+        <span class="k">return</span> [(i, -d) <span class="k">for</span> d, i <span class="k">in</span> best]</code></pre>
+
+      <table>
+        <thead>
+          <tr><th>配置</th><th>recall@10</th><th>P50 延迟</th><th>相对暴力</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>暴力扫描（NumPy）</td><td>1.000</td><td>12.4 ms</td><td>1×</td></tr>
+          <tr><td>M=8, efB=100, ef=10</td><td>0.842</td><td>1.1 ms</td><td>11.3×</td></tr>
+          <tr><td>M=16, efB=200, ef=10</td><td>0.913</td><td>1.6 ms</td><td>7.8×</td></tr>
+          <tr><td>M=16, efB=200, ef=50</td><td>0.981</td><td>6.8 ms</td><td>1.8×</td></tr>
+          <tr><td>M=32, efB=200, ef=10</td><td>0.936</td><td>2.4 ms</td><td>5.2×</td></tr>
+        </tbody>
+      </table>
+
+      <p>上表的条件是 5 万条 128 维、单线程、单次查询，recall@10 用 500 条随机查询对暴力结果取平均。它给出的就是召回与延迟的兑换率：<code>ef</code> 从 10 到 50，召回多 0.068，延迟变成四倍；而 <code>M</code> 从 16 到 32 只换来 0.023 的召回，却让每个节点多一倍边、内存和建图时间同步上涨。所以线上只调 <code>ef</code>，<code>M</code> 是建库时定下的结构决策，<strong>改它等于重建索引</strong>。</p>
+
+      <div class="callout">
+        <div class="callout__title">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          经验
+        </div>
+        <p>调参顺序比参数值更重要：先把 <code>efSearch</code> 固定成 10，把 <code>efConstruction</code> 从 100 加到 400，看召回在哪里饱和，再回头调 <code>efSearch</code>。反过来调，你会得出“加大 ef 没用”的错误结论，因为图本身的质量就是上限。</p>
+      </div>
+
+      <h2>论文没写的三个坑</h2>
+      <p>坑一是删除。HNSW 没有真正的删除，常见做法是标记软删除、查询时过滤。问题是这些节点仍然参与导航，删掉 8% 的文档后，查询会不断走进空节点，召回掉 0.04、延迟涨 30%。我们最后的选择很土：软删除累积到 10% 就后台重建，重建 5 万条只要 40 秒，比维护一套复杂的图修复逻辑便宜得多。</p>
+
+      <p>坑二是内存布局。最初 <code>self.vecs</code> 是 NumPy 数组的列表，每次算距离都要解引用指针，缓存几乎命中不了；换成一块连续的 <code>(n, d)</code> 矩阵后，同样的配置 P50 从 1.6ms 降到 1.1ms。算法一个字符没改，快的只是访存。</p>
+
+      <p>坑三是“最近”的定义。建图时用余弦、查询时用内积，看似等价，但只在向量严格归一化时成立；有一批文档的 embedding 没归一化，图的结构就整体偏了，某些主题的召回因此莫名偏低。现在 <code>insert</code> 的第一行就断言范数，这行断言替我省掉了三天排查。200 行写完，得到的不是一份实现，而是三个能用来排查召回异常的判断：<strong>度数必须有上限，邻居必须分方向，ef 是唯一可以在线上拧的螺丝。</strong></p>
+
+      <div class="article-end">
+        <span>EOF</span>
+        <span>·</span>
+        <span class="tags"><span class="tag">HNSW</span><span class="tag">向量检索</span><span class="tag">Python</span></span>
+      </div>
+
+      <nav class="post-nav" aria-label="文章导航">
+        <a href="rust-websocket-gateway.html">
+          <span>← 上一篇</span>
+          <b>用 Rust 重写 WebSocket 网关</b>
+        </a>
+        <a class="next" href="dark-mode-design-tokens.html">
+          <span>下一篇 →</span>
+          <b>暗色模式不是把颜色反过来</b>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="目录">
+      <h4>Contents</h4>
+      <div data-toc></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html">
+          <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+          <span>NOVA<b>.LOG</b></span>
+        </a>
+        <p>在终端与星空之间写代码。<br>文章均为原创，转载请注明出处。</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <h4>导航</h4>
+          <a href="../index.html">首页</a>
+          <a href="../blog.html">文章</a>
+          <a href="../about.html">关于</a>
+        </div>
+        <div class="footer__col">
+          <h4>内容</h4>
+          <a href="rust-websocket-gateway.html">Rust 网关重构</a>
+          <a href="hnsw-vector-search.html">HNSW 向量检索</a>
+          <a href="dark-mode-design-tokens.html">暗色设计令牌</a>
+        </div>
+        <div class="footer__col">
+          <h4>订阅</h4>
+          <a href="../feed.xml">RSS 订阅</a>
+          <a href="https://github.com/cy849" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:hello@nova.dev">Email</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> NOVA.LOG — handcrafted, no trackers.</span>
+      <span><span class="dot">●</span> Deployed on GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

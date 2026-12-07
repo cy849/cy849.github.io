@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS 新特性实战：容器查询与 :has() 的正确打开方式 — NOVA.LOG</title>
+<meta name="description" content="当组件需要“看环境办事”，媒体查询就不够用了。用容器查询重构一套卡片布局，并解释 :has() 的适用范围。">
+<meta name="author" content="Nova">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://cy849.github.io/posts/css-modern-layout.html">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CSS 新特性实战：容器查询与 :has() 的正确打开方式">
+<meta property="og:description" content="用容器查询重构卡片布局，并把 :has() 放在它真正该出现的位置。">
+<meta property="og:url" content="https://cy849.github.io/posts/css-modern-layout.html">
+<meta property="og:image" content="https://cy849.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "CSS 新特性实战：容器查询与 :has() 的正确打开方式",
+  "datePublished": "2026-08-21",
+  "author": {"@type": "Person", "name": "Nova"},
+  "publisher": {"@type": "Person", "name": "Nova"},
+  "mainEntityOfPage": "https://cy849.github.io/posts/css-modern-layout.html",
+  "description": "当组件需要看环境办事，媒体查询就不够用了。用容器查询重构一套卡片布局，并解释 :has() 的适用范围。"
+}
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
+<div class="reading-bar" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="NOVA.LOG 首页">
+      <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+      <span>NOVA<b>.LOG</b></span>
+    </a>
+    <button class="nav__toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav__links" id="nav-links" aria-label="主导航">
+      <a class="nav__link" href="../index.html">首页</a>
+      <a class="nav__link is-active" href="../blog.html">文章</a>
+      <a class="nav__link" href="../about.html">关于</a>
+      <a class="nav__cta" href="https://github.com/cy849" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="article-head">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="../index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="../blog.html">文章</a>
+      <span class="sep">/</span>
+      <span>容器查询</span>
+    </nav>
+    <h1>CSS 新特性实战：容器查询与 :has() 的正确打开方式</h1>
+    <div class="article-meta">
+      <span class="author"><span class="avatar">N</span>Nova</span>
+      <span>2026.08.21</span>
+      <span>10 min read</span>
+      <span class="tag">前端</span>
+      <span class="tag">CSS</span>
+    </div>
+  </header>
+
+  <div class="article-layout">
+    <article class="prose">
+      <p>去年冬天我在维护一个设计系统，最不起眼的组件是卡片：缩略图、标题、两行摘要、右上角一个标签。它开始变得难维护，是从第三个页面问“这张卡片能不能在侧栏里竖着放”开始的。</p>
+
+      <p>当时的解法是加修饰类，由页面决定给不给。半年后这个组件带着 9 个修饰类、37 条页面级覆盖规则，其中 11 条只做一件事——在窄一点的地方把缩略图藏起来。设计系统由此变成一份需要被反复覆盖的默认值，而没有人知道它本来长什么样。</p>
+
+      <h2>先记录一个数字，再决定改不改</h2>
+      <p>动手之前我做了一次审计：把 37 条覆盖规则按“为什么存在”分类。26 条是在按容器宽度调整内部排布，7 条在处理绝对定位元素跑出卡片，4 条是历史遗留。真正跟视口有关的只有 3 条：打印、全局字号、移动端底部安全区。</p>
+      <p>也就是说 70% 的响应式代码放错了坐标系。这个比例后来成了我判断“要不要上容器查询”的经验值：如果多数规则都能由“父级有多宽”推导出来，重构就是划算的；如果它们真的在描述设备能力（触屏、悬停、深浅色），那就该继续留在媒体查询里。</p>
+
+      <blockquote>
+        <p>如果一个响应式规则能用“父级多宽”推导出来，它就不该写在页面层。判断标准只有一句：把组件挪到另一个容器里，这条规则还成立吗？</p>
+      </blockquote>
+
+      <h2>容器声明只能写在父级</h2>
+      <p>语法很短，坑也短，但都很扎人。第一步是在容器上声明可查询，不是在组件自己身上。</p>
+
+<pre><code><span class="c">/* 页面层：只负责给宽度，不参与卡片内部的任何决策 */</span>
+.card-slot {
+  <span class="k">container-type</span>: inline-size;
+  <span class="k">container-name</span>: card;
+}
+
+<span class="c">/* 旧写法：靠视口猜容器宽度，放在侧栏里永远是错的 */</span>
+<span class="k">@media</span> (min-width: <span class="n">768px</span>) {
+  .card { flex-direction: row; }
+}</code></pre>
+
+      <p>我第一次把 <code>container-type: inline-size</code> 直接加在 <code>.card</code> 上，然后 <code>@container (min-width: 420px)</code> 一条都没生效。原因并不难猜：<strong>元素不能查询自己</strong>。容器查询永远向上找最近的查询容器，所以声明必须落在外层那一圈容器（<code>.card-slot</code>）上，卡片的根节点只能是查询的“观察对象”，不能同时是容器。</p>
+      <p>第二个副作用更隐蔽：<code>container-type: inline-size</code> 会带来 layout containment，这个元素成为后代的包含块。我们有两个卡片里的下拉菜单原本用绝对定位贴到视口边缘，改完之后全被裁进卡片里，弹层只露出一个角。最后的处理是把浮层挂到 <code>&lt;body&gt;</code> 下，或者对那个特殊容器单独设 <code>container-type: normal</code>。这一步花了我一个下午，比写查询本身久得多。</p>
+
+      <h2>结构断点用 px，节奏用 cqi</h2>
+      <p>容器查询支持 <code>cqi</code>，即容器内联尺寸的 1%。它的好处是断点跟着容器缩放：同一张卡片在 300px 的侧栏和 700px 的主栏里，内部比例保持一致，而不是永远差一档。但要知道降级行为：找不到查询容器时，<code>cqi</code> 会回落到视口尺寸，而不是 0——如果它只出现在 <code>@container</code> 块里，问题不大；一旦用在容器外面的元素上，线上表现就会飘。</p>
+      <p>我们最后的约定是：<strong>结构断点用 px，字号和间距用 cqi</strong>。结构用 px，是因为“缩略图 180px + 正文最少 240px”这类约束本来就是绝对值；<code>cqi</code> 放开的是节奏，不是骨架。</p>
+
+<pre><code><span class="c">/* 卡片内部：按自己有多宽决定排布，与页面无关 */</span>
+.card {
+  display: grid;
+  grid-template-areas: <span class="s">"thumb"</span> <span class="s">"body"</span>;
+  gap: <span class="n">12px</span>;
+}
+
+<span class="k">@container</span> card (min-width: <span class="n">420px</span>) {
+  .card {
+    grid-template-areas: <span class="s">"thumb body"</span>;
+    grid-template-columns: <span class="n">180px</span> <span class="n">1fr</span>;
+  }
+  .card__title { font-size: <span class="f">clamp</span>(<span class="n">18px</span>, <span class="n">3.2cqi</span>, <span class="n">24px</span>); }
+}
+
+<span class="k">@container</span> card (min-width: <span class="n">620px</span>) {
+  .card__excerpt { -webkit-line-clamp: <span class="n">3</span>; }
+}</code></pre>
+
+      <p>还有一个容易被忽略的限制：<code>container-type: inline-size</code> 只能查宽度，高度要 <code>size</code>，而 <code>size</code> 要求容器有确定高度，内容一多就塌陷。所以“什么时候变两列”它做得很好，“用户是不是在用键盘”“有没有开暗色模式”它管不了——那是媒体查询和 <code>@container style()</code> 的地盘，后者到今天支持度仍然不够。</p>
+
+      <h2>:has() 在另一边：从内容反推样式</h2>
+      <p>容器查询让组件知道“我被放在多宽的地方”，但组件还经常需要知道“我自己里面有什么”。典型场景：有缩略图的卡片顶部不该留白；表单里某个字段校验失败，整组要描红；标签超过三个就折叠。这些以前靠 JS 加类，或者在模板里写条件分支，:has() 把它们变成纯 CSS，而且它命中的是<strong>祖先</strong>——这正是过去只有 JS 才能做到的部分。</p>
+
+<pre><code><span class="c">/* 有缩略图时顶部不留白：从后代反推祖先 */</span>
+.card:has(&gt; .card__thumb) { padding-top: <span class="n">0</span>; }
+
+<span class="c">/* 某个字段校验失败，整组描边；只在用户真的输入过之后才提示 */</span>
+.fieldset:has(input:invalid:not(:placeholder-shown)) {
+  border-color: var(--warn);
+}
+
+<span class="c">/* 标签超过三个就折叠，不用等 JS 数出来 */</span>
+.card__tags:has(.tag:nth-child(<span class="n">3</span>)) .tag:nth-child(n + <span class="n">4</span>) {
+  display: none;
+}</code></pre>
+
+      <p>注意第三条的思路转换：<code>.card__tags:has(.tag:nth-child(3))</code> 是在父元素上判断“我有第三个标签”，然后去样式化子元素。反过来写成兄弟选择器也行，但如果要改的是父级的边框或内边距，就只能靠 :has()。它最容易踩的坑不是语法，而是这种“从后代反推祖先”的思维换位。</p>
+      <p>支持度现在不是问题了：Chrome 105、Safari 15.4、Firefox 121。Firefox 晚了将近两年，所以 2023 年我们还在用 <code>@supports selector(:has(*))</code> 做降级，那套降级代码已经在一次清理里删掉了，删得很轻松。</p>
+
+      <h2>什么时候不该用 :has()</h2>
+      <p>代价在失效计算上。浏览器很难预判“某个后代变了会影响哪些祖先的样式”，所以一次 class 变更可能要向上、向兄弟检查一圈。我们的文章列表页有 5000 张卡片，每张卡片根部挂一条 :has() 规则，滚动时的样式重算从 1.8ms 涨到 9.4ms，滚轮开始有粘滞感。</p>
+      <p>处理办法很直接：把 :has() 从列表项上挪走，改成在数据层算一次布尔值，输出 <code>.is-media</code> 和 <code>.is-plain</code> 两个类。列表页回到 2.1ms，而详情页节点少，继续用 :has()。这不算妥协，只是把运行时计算换成了构建时计算。另外还有三条硬边界：:has() 不能嵌套；伪元素不能作为参数；它也不能真正选择“前面的元素”——想让 A 影响它前面的兄弟，只能把 :has() 挂到共同父级上。最后一条经常让人写出比 JS 还难读的选择器。</p>
+
+      <table>
+        <thead>
+          <tr><th>指标</th><th>改前</th><th>改后</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>卡片页面级覆盖规则</td><td>37 条</td><td>9 条</td></tr>
+          <tr><td>卡片组件 CSS</td><td>4.1 KB</td><td>3.4 KB</td></tr>
+          <tr><td>不同容器里的断点来源</td><td>页面决定，3 套</td><td>组件自带，2 套</td></tr>
+          <tr><td>侧栏卡片元素溢出问题</td><td>每月 1–2 次</td><td>0</td></tr>
+          <tr><td>长列表样式重算（5000 项）</td><td>9.4 ms</td><td>2.1 ms</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="callout__title">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          经验
+        </div>
+        <p>表格最后一行不是容器查询的功劳，而是把 :has() 从列表里撤出来的结果。容器查询回答“我被放在哪里”，:has() 回答“我里面有什么”，媒体查询回答“用户处在什么环境”——三者回答的是不同问题，混着用才会写出 37 条覆盖规则。</p>
+      </div>
+
+      <p>现在再有人问“这张卡片能不能竖着放”，答案是“把它放进一个窄容器里”。样式不需要知道页面叫什么名字，这是我一年前最想要的状态，也是这次重构唯一真正的收获。</p>
+
+      <div class="article-end">
+        <span>EOF</span>
+        <span>·</span>
+        <span class="tags"><span class="tag">前端</span><span class="tag">CSS</span><span class="tag">Container Queries</span></span>
+      </div>
+
+      <nav class="post-nav" aria-label="文章导航">
+        <a href="dark-mode-design-tokens.html">
+          <span>← 上一篇</span>
+          <b>暗色模式不是把颜色反过来</b>
+        </a>
+        <a class="next" href="terminal-workflow.html">
+          <span>下一篇 →</span>
+          <b>我的终端工作流：把重复操作压成一行命令</b>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="目录">
+      <h4>Contents</h4>
+      <div data-toc></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html">
+          <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+          <span>NOVA<b>.LOG</b></span>
+        </a>
+        <p>在终端与星空之间写代码。<br>文章均为原创，转载请注明出处。</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <h4>导航</h4>
+          <a href="../index.html">首页</a>
+          <a href="../blog.html">文章</a>
+          <a href="../about.html">关于</a>
+        </div>
+        <div class="footer__col">
+          <h4>内容</h4>
+          <a href="rust-websocket-gateway.html">Rust 网关重构</a>
+          <a href="hnsw-vector-search.html">HNSW 向量检索</a>
+          <a href="dark-mode-design-tokens.html">暗色设计令牌</a>
+        </div>
+        <div class="footer__col">
+          <h4>订阅</h4>
+          <a href="../feed.xml">RSS 订阅</a>
+          <a href="https://github.com/cy849" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:hello@nova.dev">Email</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> NOVA.LOG — handcrafted, no trackers.</span>
+      <span><span class="dot">●</span> Deployed on GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

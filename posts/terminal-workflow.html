@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的终端工作流：把重复操作压成一行命令 — NOVA.LOG</title>
+<meta name="description" content="从早上打开电脑到第一次提交代码，中间只有一次按键。分享我的 shell 别名、模糊搜索与自动补全组合。">
+<meta name="author" content="Nova">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://cy849.github.io/posts/terminal-workflow.html">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="我的终端工作流：把重复操作压成一行命令">
+<meta property="og:description" content="别名、函数、模糊搜索与补全：一套只有四个文件的 shell 配置，以及它省下的时间。">
+<meta property="og:url" content="https://cy849.github.io/posts/terminal-workflow.html">
+<meta property="og:image" content="https://cy849.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "我的终端工作流：把重复操作压成一行命令",
+  "datePublished": "2026-07-30",
+  "author": {"@type": "Person", "name": "Nova"},
+  "publisher": {"@type": "Person", "name": "Nova"},
+  "mainEntityOfPage": "https://cy849.github.io/posts/terminal-workflow.html",
+  "description": "从早上打开电脑到第一次提交代码，中间只有一次按键。分享我的 shell 别名、模糊搜索与自动补全组合。"
+}
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
+<div class="reading-bar" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="../index.html" aria-label="NOVA.LOG 首页">
+      <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+      <span>NOVA<b>.LOG</b></span>
+    </a>
+    <button class="nav__toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav__links" id="nav-links" aria-label="主导航">
+      <a class="nav__link" href="../index.html">首页</a>
+      <a class="nav__link is-active" href="../blog.html">文章</a>
+      <a class="nav__link" href="../about.html">关于</a>
+      <a class="nav__cta" href="https://github.com/cy849" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="article-head">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="../index.html">首页</a>
+      <span class="sep">/</span>
+      <a href="../blog.html">文章</a>
+      <span class="sep">/</span>
+      <span>终端效率</span>
+    </nav>
+    <h1>我的终端工作流：把重复操作压成一行命令</h1>
+    <div class="article-meta">
+      <span class="author"><span class="avatar">N</span>Nova</span>
+      <span>2026.07.30</span>
+      <span>8 min read</span>
+      <span class="tag">工具</span>
+      <span class="tag">效率</span>
+      <span class="tag">Shell</span>
+    </div>
+  </header>
+
+  <div class="article-layout">
+    <article class="prose">
+      <p>我按下 Ctrl-G，终端里出现的是昨天关掉之前的那个窗口：左边是编辑器，右上角是测试监视，右下角是 git 状态。这个动作背后是一个叫 <code>work</code> 的函数，它做四件事：进项目目录、复用或创建 tmux 会话、拉一次远端、把屏幕交给 tmux。</p>
+
+      <p>从开机到第一次提交代码，中间确实只有这一次按键。这篇文章讲这个状态是怎么来的——不是把 dotfiles 堆到三百行，而是把每一步都量出来，只优化那些每天都会重复的部分。</p>
+
+      <h2>先量启动时间，再谈插件</h2>
+      <p>我最早用的是全量加载的配置框架，补全、语法高亮、主题全开。某天顺手测了一下，发现每开一个终端要等将近半秒。这件事在本地几乎无感，但它出现在每一次“开个终端跑一条命令”里，一天几十次。</p>
+
+<pre><code><span class="c"># 跑十次取中位数，比“感觉快了”可靠得多</span>
+<span class="k">for</span> i in {1..10}; <span class="k">do</span>
+  { /usr/bin/time -p zsh -i -c exit ; } 2&gt;&amp;1 | awk <span class="s">'/^real/ {print $2}'</span>
+<span class="k">done</span> | sort -n | sed -n <span class="s">'5p'</span></code></pre>
+
+      <p>中位数 640ms。拆开看只有三个大头：框架加载的 47 个补全脚本、每次启动都执行的 <code>nvm</code> 初始化、以及全量扫描的 <code>compinit</code>。处理完之后是 92ms，顺序分别是：补全改成延迟加载，<code>nvm</code> 包成惰性函数（第一次调用 <code>node</code> 时才 source），补全转储文件 <code>zcompile</code> 一次。</p>
+      <p>唯一有取舍的是给 <code>compinit</code> 加 <code>-C</code>：跳过属主安全检查，能再省 20ms 左右，代价是对共享目录里的补全文件不设防。我把转储文件放在 <code>~/.cache/zsh/</code>，权限 700，可以接受；如果你常在共享机器上工作，这 20ms 别省。</p>
+
+      <h2>别名是词汇，函数是句子</h2>
+      <p>别名的边界很清楚：它只做前缀文本替换，不能接参数，不能判断条件。我一度写了 <code>alias gbd='git branch -D'</code>，后来想加一次删除前确认都做不到——<code>$1</code> 在别名里只是字面量。所以规则是三秒内能敲完、不需要参数的，用别名；需要参数、需要管道、需要检查 <code>command -v</code> 的，写函数。这个划分之后，我的配置文件再没出现过“这个别名到底能不能带参数”的疑问。</p>
+
+<pre><code><span class="c"># 能一行敲完的，留在别名里</span>
+<span class="k">alias</span> gst=<span class="s">'git status -sb'</span>
+<span class="k">alias</span> gl=<span class="s">'git log --oneline --graph --decorate -20'</span>
+<span class="k">alias</span> ..=<span class="s">'cd ..'</span>
+
+<span class="c"># 需要参数和判断的，写成函数</span>
+gcb() {
+  <span class="k">local</span> branch
+  branch=$(git branch --all --sort=-committerdate |
+    sed <span class="s">'s/^[* ] //; s#^remotes/origin/##'</span> |
+    grep -v <span class="s">'^HEAD'</span> | awk <span class="s">'!seen[$0]++'</span> |
+    fzf --height=40% --reverse --prompt=<span class="s">'branch: '</span>) || <span class="k">return</span> 1
+  git switch <span class="s">"$branch"</span>
+}</code></pre>
+
+      <p>函数里最重要的不是逻辑，是 <code>local</code> 和 <code>command</code>。前者防止变量泄漏到外层作用域（zsh 里不加 <code>local</code> 的变量会一直活到 shell 退出，我在一个循环里干过这事，第二天才发现 PATH 被改过）；后者防止递归——当你写了一个 <code>git()</code> 包装函数，函数体内直接写 <code>git</code> 会调用它自己。</p>
+      <p><code>gcb</code> 这个函数解决的不是“少打字”，而是“我不记得分支叫什么”。按最近提交时间排序、用 fzf 选，选错了只要 <code>gcb</code> 再来一次，而 <code>git branch -a</code> 翻二十个远端分支再复制粘贴是另一回事。</p>
+
+      <h2>模糊搜索：把“大概叫什么”变成动作</h2>
+      <p>我每天最常做的两件事是找文件和找历史命令，它们都不适合用 <code>cd</code> 和 <code>!!</code> 完成。现在按 Ctrl-R 出来的是 fzf：从历史里模糊匹配，右侧预览完整命令和上次执行时间。从“我记得上周跑过一条参数很长的 rsync”到重新执行，大约 1.5 秒；以前是翻两百条历史，二十秒。</p>
+
+<pre><code><span class="c"># ~/.config/shell/keybindings.zsh</span>
+bindkey -e                                  <span class="c"># emacs 键位，Ctrl-A 是行首</span>
+bindkey <span class="s">'^R'</span> fzf-history-widget
+bindkey <span class="s">'^G'</span> fzf-cd-widget
+bindkey <span class="s">'^T'</span> fzf-file-widget
+
+<span class="k">export</span> FZF_DEFAULT_OPTS=<span class="s">'--height=60% --reverse --border'</span>
+<span class="k">export</span> FZF_DEFAULT_COMMAND=<span class="s">'rg --files --hidden --glob "!.git/*"'</span>
+<span class="k">export</span> FZF_CTRL_T_OPTS=<span class="s">'--preview "bat --color=always -n --line-range 1:80 {}"'</span></code></pre>
+
+      <p><code>--height=60%</code> 而不是全屏，是我特意保留的：全屏会让我丢掉原来的上下文，而且退出后终端要重绘整屏，比想象中刺眼。预览只在文件搜索时开，历史搜索不开——预览要起子进程，几千个候选时能明显感觉到第一下按键是卡的。</p>
+      <p>另一个细节是把 <code>FZF_DEFAULT_COMMAND</code> 换成 <code>rg --files</code> 而不是 <code>find</code>。<code>find</code> 在 <code>node_modules</code> 上会老实走完整个目录树，我的一个前端仓库有 11 万个文件，第一次按 Ctrl-T 等了四五秒；换成 ripgrep 的 <code>--files</code> 并跳过隐藏目录之后是 200ms 左右，因为 <code>.gitignore</code> 天然被尊重。</p>
+
+      <h2>自动补全不要打断输入</h2>
+      <p>补全的问题从来不是“不够聪明”，而是“太慢”。同步补全每次按键都要 fork 一次子进程，在老机器上是 30–60ms，打字会有回声，这是最劝退的体验。</p>
+      <p>我的配置只做三件事：<code>zsh-autosuggestions</code> 异步取历史建议；<code>matcher-list</code> 允许大小写不敏感和部分匹配；补全转储文件按天失效，而不是每次启动重建。第三点听起来琐碎，却是我把 640ms 压到 92ms 的关键一步之一。</p>
+      <p>还有一件常被忽略的事：补全菜单的配色得跟终端主题一致。默认的 <code>list-colors</code> 在暗色背景上几乎看不清候选，很多人因此直接关掉了菜单——然后怪补全不好用。</p>
+
+      <blockquote>
+        <p>任何每天执行超过三次、且需要超过三次按键的操作，都值得写成一个函数。写完之后要提交进 git，否则它只活在这台机器上，换台电脑就退化回手动。</p>
+      </blockquote>
+
+      <h2>结果与代价</h2>
+      <table>
+        <thead>
+          <tr><th>日常操作</th><th>改前</th><th>改后</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>shell 启动（中位数）</td><td>640 ms</td><td>92 ms</td></tr>
+          <tr><td>回到昨天的上下文</td><td>5 条命令</td><td><code>w</code> + 回车</td></tr>
+          <tr><td>找两周前的一条命令</td><td>约 20 s</td><td>约 1.5 s</td></tr>
+          <tr><td>切到某个远端分支</td><td>翻列表 + 复制粘贴</td><td><code>gcb</code> + 两个字母</td></tr>
+          <tr><td>配置维护量</td><td>框架 + 若干插件</td><td>4 个文件，约 180 行</td></tr>
+        </tbody>
+      </table>
+
+      <p>代价要说清楚：这 180 行只活在我的机器上，换一台就要重新配。所以它们都在一个 dotfiles 仓库里，用一段 30 行的 <code>install.sh</code> 做软链，靠 <code>command -v</code> 判断该用 GNU 还是 BSD 的参数——<code>ls --color=auto</code> 在 macOS 上就是不认，这个坑我踩过两次。</p>
+      <p>还有一个真实的反效果：我把 <code>^G</code> 绑成了跳到目录，而它在 emacs 键位下原本是“取消当前行”。有几次我本想放弃一条写错的命令，按下去却弹出一个目录选择器，还得再按 Esc。最后的判断是：取消行用 Ctrl-C 也够了，这个绑定留下。但如果你手上有 <code>^G</code> 的肌肉记忆，别照抄这一行。</p>
+
+      <div class="callout">
+        <div class="callout__title">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          经验
+        </div>
+        <p>别名省的是按键，函数省的是思考。真正省时间的永远是后者，但只有前者能被无痛复制给同事，所以别把两者混在同一个文件里，也别指望别人照抄你的函数。</p>
+      </div>
+
+      <p>这套配置两年没大改过，偶尔加一个函数，偶尔删一个别名。它不再是一个“项目”，只是一份跟着手一起长出来的肌肉记忆——我认为终端配置就该停在这个状态，再往下就是给自己造一门语言了。</p>
+
+      <div class="article-end">
+        <span>EOF</span>
+        <span>·</span>
+        <span class="tags"><span class="tag">工具</span><span class="tag">效率</span><span class="tag">Shell</span></span>
+      </div>
+
+      <nav class="post-nav" aria-label="文章导航">
+        <a href="css-modern-layout.html">
+          <span>← 上一篇</span>
+          <b>CSS 新特性实战：容器查询与 :has() 的正确打开方式</b>
+        </a>
+        <a class="next" href="../blog.html">
+          <span>返回列表 →</span>
+          <b>全部文章</b>
+        </a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="目录">
+      <h4>Contents</h4>
+      <div data-toc></div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html">
+          <img class="brand__mark" src="../assets/img/favicon.svg" alt="" width="30" height="30">
+          <span>NOVA<b>.LOG</b></span>
+        </a>
+        <p>在终端与星空之间写代码。<br>文章均为原创，转载请注明出处。</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <h4>导航</h4>
+          <a href="../index.html">首页</a>
+          <a href="../blog.html">文章</a>
+          <a href="../about.html">关于</a>
+        </div>
+        <div class="footer__col">
+          <h4>内容</h4>
+          <a href="rust-websocket-gateway.html">Rust 网关重构</a>
+          <a href="hnsw-vector-search.html">HNSW 向量检索</a>
+          <a href="dark-mode-design-tokens.html">暗色设计令牌</a>
+        </div>
+        <div class="footer__col">
+          <h4>订阅</h4>
+          <a href="../feed.xml">RSS 订阅</a>
+          <a href="https://github.com/cy849" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:hello@nova.dev">Email</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> NOVA.LOG — handcrafted, no trackers.</span>
+      <span><span class="dot">●</span> Deployed on GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>

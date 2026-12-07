@@ -1,0 +1,395 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA.LOG — 在终端与星空之间写代码</title>
+<meta name="description" content="Nova 的个人博客：全栈工程、AI 基础设施与产品体验的实践笔记。记录代码、系统设计与长期主义。">
+<meta name="author" content="Nova">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://cy849.github.io/">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NOVA.LOG">
+<meta property="og:title" content="NOVA.LOG — 在终端与星空之间写代码">
+<meta property="og:description" content="全栈工程、AI 基础设施与产品体验的实践笔记。">
+<meta property="og:url" content="https://cy849.github.io/">
+<meta property="og:image" content="https://cy849.github.io/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Nova",
+  "jobTitle": "全栈工程师 / 独立开发者",
+  "description": "关注高性能后端、AI 基础设施与产品体验的工程师。",
+  "url": "https://cy849.github.io/",
+  "sameAs": ["https://github.com/cy849"]
+}
+</script>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="NOVA.LOG 首页">
+      <img class="brand__mark" src="assets/img/favicon.svg" alt="" width="30" height="30">
+      <span>NOVA<b>.LOG</b></span>
+    </a>
+    <button class="nav__toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav__links" id="nav-links" aria-label="主导航">
+      <a class="nav__link is-active" href="index.html">首页</a>
+      <a class="nav__link" href="blog.html">文章</a>
+      <a class="nav__link" href="about.html">关于</a>
+      <a class="nav__cta" href="https://github.com/cy849" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.4-3.88-1.4-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .3.2.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <canvas class="hero__canvas" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <span class="status"><span class="status__dot"></span>System online · 接受远程合作</span>
+
+          <h1 class="hero__title">
+            <span class="line">你好，我是 <span class="grad glitch" data-text="Nova">Nova</span></span>
+            <span class="line">在终端与星空之间</span>
+            <span class="line grad">写代码。</span>
+          </h1>
+
+          <p class="hero__role">
+            <span class="prompt">nova@blog:~$</span>
+            <span class="typed" data-typed="全栈工程师 / 独立开发者|AI 基础设施爱好者|长期主义者|咖啡因驱动"></span>
+            <span class="caret" aria-hidden="true"></span>
+          </p>
+
+          <p class="hero__desc">
+            我关注 <strong>高性能后端</strong>、<strong>AI 基础设施</strong> 与 <strong>产品体验</strong>。
+            这里放着我的工程笔记、踩坑复盘，以及一些还没有答案的思考。
+            —— 所有文章都是真实项目的副产品，不写凭空想象的技术。
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="blog.html">
+              阅读文章
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="about.html">
+              关于我
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </a>
+          </div>
+
+          <div class="hero__meta">
+            <div class="stat"><b><span data-count="5" data-suffix="">5</span></b><span>技术文章</span></div>
+            <div class="stat"><b><span data-count="8" data-suffix="">8</span></b><span>开源项目</span></div>
+            <div class="stat"><b><span data-count="7" data-suffix="">7</span><i>+</i></b><span>年工程经验</span></div>
+            <div class="stat"><b><span data-count="100" data-suffix="%">100</span></b><span>手工打磨</span></div>
+          </div>
+        </div>
+
+        <aside class="hero__terminal">
+          <div class="terminal" data-terminal aria-label="终端演示">
+            <div class="terminal__bar">
+              <span class="terminal__dot"></span>
+              <span class="terminal__dot"></span>
+              <span class="terminal__dot"></span>
+              <span class="terminal__title">nova@arch — zsh — 96×28</span>
+            </div>
+            <div class="terminal__body">
+              <p data-term-line><span class="t-prompt">➜</span> <span class="t-path">~/nova</span> whoami</p>
+              <p data-term-line><span class="t-key">nova</span> <span class="t-dim">— full-stack engineer, 7y</span></p>
+              <p data-term-line>&nbsp;</p>
+              <p data-term-line><span class="t-prompt">➜</span> <span class="t-path">~/nova</span> cat stack.json</p>
+              <p data-term-line><span class="t-dim">{</span></p>
+              <p data-term-line>  <span class="t-key">"lang"</span>: <span class="t-val">["TypeScript", "Rust", "Go"]</span>,</p>
+              <p data-term-line>  <span class="t-key">"data"</span>: <span class="t-val">["PostgreSQL", "Redis", "pgvector"]</span>,</p>
+              <p data-term-line>  <span class="t-key">"infra"</span>: <span class="t-val">["Kubernetes", "Terraform"]</span>,</p>
+              <p data-term-line>  <span class="t-key">"focus"</span>: <span class="t-val">["AI Infra", "DevTools"]</span></p>
+              <p data-term-line><span class="t-dim">}</span></p>
+              <p data-term-line>&nbsp;</p>
+              <p data-term-line><span class="t-prompt">➜</span> <span class="t-path">~/nova</span> ./status.sh</p>
+              <p data-term-line><span class="t-ok">[ok]</span> system online · latency <span class="t-val">12ms</span> · articles <span class="t-val">5</span></p>
+              <p data-term-line><span class="t-ok">[ok]</span> build passed · coffee level <span class="t-val">78%</span></p>
+              <p data-term-line><span class="t-prompt">➜</span> <span class="t-path">~/nova</span> <span class="t-cursor"></span></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MARQUEE ================= -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span class="marquee__item">TypeScript</span>
+      <span class="marquee__item">Rust</span>
+      <span class="marquee__item">Go</span>
+      <span class="marquee__item">PostgreSQL</span>
+      <span class="marquee__item">Redis</span>
+      <span class="marquee__item">Kubernetes</span>
+      <span class="marquee__item">LLM Infra</span>
+      <span class="marquee__item">WebGL</span>
+      <span class="marquee__item">Linux</span>
+      <span class="marquee__item">TypeScript</span>
+      <span class="marquee__item">Rust</span>
+      <span class="marquee__item">Go</span>
+      <span class="marquee__item">PostgreSQL</span>
+      <span class="marquee__item">Redis</span>
+      <span class="marquee__item">Kubernetes</span>
+      <span class="marquee__item">LLM Infra</span>
+      <span class="marquee__item">WebGL</span>
+      <span class="marquee__item">Linux</span>
+    </div>
+  </div>
+
+  <!-- ================= FEATURED POSTS ================= -->
+  <section class="section" id="posts">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Latest writing</p>
+          <h2 class="section-title">最近在写<em>什么</em></h2>
+          <p class="section-desc">关于性能、算法与界面的真实实践。每篇都来自一次具体的调试、重构或发布。</p>
+        </div>
+        <a class="link-arrow" href="blog.html">全部文章 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="posts">
+        <article class="post-card reveal">
+          <div class="post-card__top">
+            <span class="post-card__index">01 / 05</span>
+            <span class="tag">Rust · 性能</span>
+          </div>
+          <h3><a href="posts/rust-websocket-gateway.html">用 Rust 重写 WebSocket 网关：从 3k 到 30k QPS</a></h3>
+          <p class="post-card__excerpt">一次真实的重构：把 Node.js 网关迁到 Tokio，并解决背压、内存增长与心跳超时三个隐蔽问题。</p>
+          <div class="post-card__foot">
+            <span>2026.11.18 · 12 min</span>
+            <span class="post-card__arrow" aria-hidden="true">↗</span>
+          </div>
+        </article>
+
+        <article class="post-card reveal" data-delay="1">
+          <div class="post-card__top">
+            <span class="post-card__index">02 / 05</span>
+            <span class="tag">AI · 算法</span>
+          </div>
+          <h3><a href="posts/hnsw-vector-search.html">从零实现一个向量检索：HNSW 算法拆解</a></h3>
+          <p class="post-card__excerpt">不调库，只用 200 行 Python 复现分层可导航小世界图，并解释它为什么能在召回率与延迟之间取得平衡。</p>
+          <div class="post-card__foot">
+            <span>2026.10.02 · 15 min</span>
+            <span class="post-card__arrow" aria-hidden="true">↗</span>
+          </div>
+        </article>
+
+        <article class="post-card reveal" data-delay="2">
+          <div class="post-card__top">
+            <span class="post-card__index">03 / 05</span>
+            <span class="tag">设计 · 前端</span>
+          </div>
+          <h3><a href="posts/dark-mode-design-tokens.html">暗色模式不是把颜色反过来：设计令牌实践</a></h3>
+          <p class="post-card__excerpt">对比度、层级与色彩令牌：一套能在 40 个组件里保持一致的暗色系统，以及我踩过的三个坑。</p>
+          <div class="post-card__foot">
+            <span>2026.09.09 · 9 min</span>
+            <span class="post-card__arrow" aria-hidden="true">↗</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p class="eyebrow">About me</p>
+          <h2 class="section-title">工程是<em>权衡</em>，<br>写作是复盘。</h2>
+          <p style="margin-top:22px">白天在分布式系统里和延迟搏斗，晚上把过程写下来。我做过从 0 到 1 的 SaaS，也维护过每秒几十万请求的网关；写过 TypeScript 的业务，也啃过 Rust 的所有权。</p>
+          <p>我相信 <strong>可读性是一种性能</strong>，也相信文档应当和代码一起演进。这个博客没有推荐算法，只有目录和搜索。</p>
+          <div class="terminal-note">
+            <span>$</span> now --focus<br>
+            正在做：LLM 应用的检索层与可观测性。<br>
+            正在学：Rust 异步运行时与 WASM 组件模型。
+          </div>
+        </div>
+
+        <div class="reveal" data-delay="1">
+          <div class="skills" aria-label="技能熟练度">
+            <div class="skill">
+              <div class="skill__head"><span>TypeScript / Node.js</span><em>95%</em></div>
+              <div class="skill__bar"><span class="skill__fill" data-value="95"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill__head"><span>Rust / Tokio</span><em>82%</em></div>
+              <div class="skill__bar"><span class="skill__fill" data-value="82"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill__head"><span>PostgreSQL / 数据建模</span><em>88%</em></div>
+              <div class="skill__bar"><span class="skill__fill" data-value="88"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill__head"><span>Kubernetes / 可观测性</span><em>76%</em></div>
+              <div class="skill__bar"><span class="skill__fill" data-value="76"></span></div>
+            </div>
+            <div class="skill">
+              <div class="skill__head"><span>界面设计与动效</span><em>70%</em></div>
+              <div class="skill__bar"><span class="skill__fill" data-value="70"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-chip reveal"><i></i>TypeScript</div>
+        <div class="stack-chip reveal" data-delay="1"><i></i>Rust</div>
+        <div class="stack-chip reveal" data-delay="2"><i></i>Go</div>
+        <div class="stack-chip reveal" data-delay="3"><i></i>PostgreSQL</div>
+        <div class="stack-chip reveal"><i></i>Redis</div>
+        <div class="stack-chip reveal" data-delay="1"><i></i>Kubernetes</div>
+        <div class="stack-chip reveal" data-delay="2"><i></i>pgvector</div>
+        <div class="stack-chip reveal" data-delay="3"><i></i>OpenTelemetry</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section class="section section--tight" id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2 class="section-title">一些<em>造过的轮子</em></h2>
+        </div>
+        <a class="link-arrow" href="https://github.com/cy849" target="_blank" rel="noopener">GitHub 主页 <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="projects">
+        <article class="project reveal">
+          <div class="project__head">
+            <span class="project__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            </span>
+            <h3>pulse-gateway</h3>
+          </div>
+          <p>面向长连接的边缘网关：Rust + Tokio，支持百万级连接、优雅降级与毫秒级可观测性。</p>
+          <div class="project__tags"><span>rust</span><span>websocket</span><span>observability</span></div>
+        </article>
+
+        <article class="project reveal" data-delay="1">
+          <div class="project__head">
+            <span class="project__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </span>
+            <h3>tiny-index</h3>
+          </div>
+          <p>教学向向量检索引擎：HNSW 从零实现，附可视化构建过程，用于理解近似最近邻搜索。</p>
+          <div class="project__tags"><span>python</span><span>hnsw</span><span>education</span></div>
+        </article>
+
+        <article class="project reveal" data-delay="2">
+          <div class="project__head">
+            <span class="project__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            </span>
+            <h3>dotterms</h3>
+          </div>
+          <p>一套暗色设计令牌与组件库，覆盖 40+ 组件，支持无障碍对比度校验与主题导出。</p>
+          <div class="project__tags"><span>css</span><span>design-tokens</span><span>a11y</span></div>
+        </article>
+
+        <article class="project reveal" data-delay="3">
+          <div class="project__head">
+            <span class="project__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+            </span>
+            <h3>nightshift</h3>
+          </div>
+          <p>个人自动化工作流：从终端启动一切，把重复操作压成一行命令。</p>
+          <div class="project__tags"><span>shell</span><span>automation</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="section">
+    <div class="wrap">
+      <div class="cta reveal">
+        <div class="cta__inner">
+          <div>
+            <h2>有想法？<br>我们可以聊聊。</h2>
+            <p>远程协作、技术咨询、开源共建都欢迎。邮件通常会在 24 小时内回复。</p>
+          </div>
+          <div class="cta__actions">
+            <a class="btn btn--primary" href="mailto:hello@nova.dev">发邮件</a>
+            <a class="btn btn--ghost" href="https://github.com/cy849" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <div class="contact-list">
+          <div class="contact-item"><span>Email</span><b>hello@nova.dev</b></div>
+          <div class="contact-item"><span>GitHub</span><b>github.com/cy849</b></div>
+          <div class="contact-item"><span>Location</span><b>Remote · UTC+8</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="index.html">
+          <img class="brand__mark" src="assets/img/favicon.svg" alt="" width="30" height="30">
+          <span>NOVA<b>.LOG</b></span>
+        </a>
+        <p>在终端与星空之间写代码。<br>文章均为原创，转载请注明出处。</p>
+      </div>
+      <div class="footer__cols">
+        <div class="footer__col">
+          <h4>导航</h4>
+          <a href="index.html">首页</a>
+          <a href="blog.html">文章</a>
+          <a href="about.html">关于</a>
+        </div>
+        <div class="footer__col">
+          <h4>内容</h4>
+          <a href="posts/rust-websocket-gateway.html">Rust 网关重构</a>
+          <a href="posts/hnsw-vector-search.html">HNSW 向量检索</a>
+          <a href="posts/dark-mode-design-tokens.html">暗色设计令牌</a>
+        </div>
+        <div class="footer__col">
+          <h4>订阅</h4>
+          <a href="feed.xml">RSS 订阅</a>
+          <a href="https://github.com/cy849" target="_blank" rel="noopener">GitHub</a>
+          <a href="mailto:hello@nova.dev">Email</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>2026</span> NOVA.LOG — handcrafted, no trackers.</span>
+      <span><span class="dot">●</span> Deployed on GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

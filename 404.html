@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — 页面走丢了 · NOVA.LOG</title>
+<meta name="description" content="这个页面不存在，或者已经被重写了。">
+<meta name="theme-color" content="#05070d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="stylesheet" href="/assets/css/style.css">
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="bg-noise" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav__inner">
+    <a class="brand" href="/index.html" aria-label="NOVA.LOG 首页">
+      <img class="brand__mark" src="/assets/img/favicon.svg" alt="" width="30" height="30">
+      <span>NOVA<b>.LOG</b></span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a class="nav__link" href="/index.html">首页</a>
+      <a class="nav__link" href="/blog.html">文章</a>
+      <a class="nav__link" href="/about.html">关于</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="notfound">
+  <div>
+    <div class="notfound__code">404</div>
+    <h1>这个页面在坐标里消失了</h1>
+    <p>它可能被重命名、被删除，或者从来没有存在过。你可以回到首页，或者去翻翻所有文章。</p>
+    <p style="font-family:var(--font-mono);font-size:12px;color:var(--ink-faint)">$ curl -I https://cy849.github.io/this-page → HTTP 404 Not Found</p>
+    <div class="hero__actions" style="justify-content:center;margin-top:30px">
+      <a class="btn btn--primary" href="/index.html">回到首页</a>
+      <a class="btn btn--ghost" href="/blog.html">全部文章</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

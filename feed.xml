@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>NOVA.LOG</title>
+    <link>https://cy849.github.io/</link>
+    <description>在终端与星空之间写代码。全栈工程、AI 基础设施与产品体验的实践笔记。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Wed, 18 Nov 2026 09:00:00 +0800</lastBuildDate>
+    <atom:link href="https://cy849.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>用 Rust 重写 WebSocket 网关：从 3k 到 30k QPS</title>
+      <link>https://cy849.github.io/posts/rust-websocket-gateway.html</link>
+      <guid isPermaLink="true">https://cy849.github.io/posts/rust-websocket-gateway.html</guid>
+      <pubDate>Wed, 18 Nov 2026 09:00:00 +0800</pubDate>
+      <category>Rust</category>
+      <category>性能</category>
+      <description>一次真实的网关重构：从 Node.js 迁移到 Rust + Tokio，解决背压、内存增长与心跳超时，QPS 提升 10 倍。</description>
+    </item>
+
+    <item>
+      <title>从零实现一个向量检索：HNSW 算法拆解</title>
+      <link>https://cy849.github.io/posts/hnsw-vector-search.html</link>
+      <guid isPermaLink="true">https://cy849.github.io/posts/hnsw-vector-search.html</guid>
+      <pubDate>Fri, 02 Oct 2026 09:00:00 +0800</pubDate>
+      <category>AI</category>
+      <category>算法</category>
+      <description>不调库，只用 200 行 Python 复现分层可导航小世界图，并解释它为什么能在召回率与延迟之间取得平衡。</description>
+    </item>
+
+    <item>
+      <title>暗色模式不是把颜色反过来：设计令牌实践</title>
+      <link>https://cy849.github.io/posts/dark-mode-design-tokens.html</link>
+      <guid isPermaLink="true">https://cy849.github.io/posts/dark-mode-design-tokens.html</guid>
+      <pubDate>Wed, 09 Sep 2026 09:00:00 +0800</pubDate>
+      <category>设计</category>
+      <category>前端</category>
+      <description>对比度、层级与色彩令牌：一套能在 40 个组件里保持一致的暗色系统，以及我踩过的三个坑。</description>
+    </item>
+
+    <item>
+      <title>CSS 新特性实战：容器查询与 :has() 的正确打开方式</title>
+      <link>https://cy849.github.io/posts/css-modern-layout.html</link>
+      <guid isPermaLink="true">https://cy849.github.io/posts/css-modern-layout.html</guid>
+      <pubDate>Fri, 21 Aug 2026 09:00:00 +0800</pubDate>
+      <category>前端</category>
+      <category>CSS</category>
+      <description>当组件需要“看环境办事”，媒体查询就不够用了。用容器查询重构一套卡片布局，并解释 :has() 的适用范围。</description>
+    </item>
+
+    <item>
+      <title>我的终端工作流：把重复操作压成一行命令</title>
+      <link>https://cy849.github.io/posts/terminal-workflow.html</link>
+      <guid isPermaLink="true">https://cy849.github.io/posts/terminal-workflow.html</guid>
+      <pubDate>Thu, 30 Jul 2026 09:00:00 +0800</pubDate>
+      <category>工具</category>
+      <category>效率</category>
+      <description>从早上打开电脑到第一次提交代码，中间只有一次按键。分享我的 shell 别名、模糊搜索与自动补全组合。</description>
+    </item>
+  </channel>
+</rss>
