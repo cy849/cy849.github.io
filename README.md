@@ -2,6 +2,10 @@
 
 一个零依赖、纯静态的科技风个人博客。手写 HTML / CSS / JS，无构建步骤，无外部字体与 CDN 请求，直接部署到 GitHub Pages。
 
+- **在线访问**：https://cy849.github.io/
+- **作者**：Nova（GitHub [@cy849](https://github.com/cy849)）
+- **源码**：https://github.com/cy849/cy849.github.io
+
 ## 特点
 
 - **深色科技视觉**：网格 + 极光背景、玻璃拟态导航、霓虹渐变、终端卡片、Canvas 粒子星座
@@ -48,14 +52,14 @@ npx serve .
 
 ## 修改成你自己的
 
-1. **名字与品牌**：全局搜索 `Nova`（作者名）、`NOVA`（Logo 文字）、`hello@nova.dev`（邮箱），替换成你的。
-2. **域名/链接**：`https://cy849.github.io` 是部署时替换的站点地址；若手动托管，替换为你的域名即可（如 `https://yourname.github.io`）。GitHub 主页链接同理替换 `https://github.com/cy849`。
-3. **文章**：复制 `posts/` 里任意一篇作为模板，改标题、日期、正文与上一篇/下一篇链接，同时在 `blog.html`、`feed.xml`、`sitemap.xml` 中登记。
+1. **名字与品牌**：全局搜索 `Nova`（作者名）、`NOVA`（Logo 文字），替换成你的。
+2. **域名/链接**：源码中的 `https://cy849.github.io` / `https://github.com/cy849` / `github.com/cy849` 是发布占位符，部署时统一替换为 `https://cy849.github.io`、`https://github.com/cy849` 与 `github.com/cy849`。
+3. **文章**：复制 `posts/` 里任意一篇作为模板，改标题、日期、正文与上一篇/下一篇链接，同时在 `blog.html`、`feed.xml`、`sitemap.xml` 中登记。当前 5 篇为演示文章，发布前建议替换成你自己的内容。
 4. **配色**：只改 `assets/css/style.css` 顶部 `:root` 里的变量（`--cyan` / `--violet` / `--bg` 等）即可换肤。
 
 ## 部署
 
-仓库已启用 GitHub Pages（分支 `main`，根目录），推送到 `main` 即自动发布。
+仓库已启用 GitHub Pages（用户主页站点，分支 `main`，根目录），推送到 `main` 后由 GitHub 自动构建发布。
 
 ## 许可
 
